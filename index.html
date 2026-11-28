@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NIN SIM Checker</title>
+<style>
+*{box-sizing:border-box;font-family:Inter,system-ui,sans-serif}
+body{margin:0;background:#e8f0e8;display:flex;justify-content:center}
+.app{width:100%;max-width:420px;min-height:100vh;background:#fff;padding:24px}
+.logo{width:64px;height:64px;background:#0a7a42;color:#fff;display:grid;place-items:center;font-size:32px;border-radius:18px}
+h1,h2{color:#0b3d22}
+.tag{color:#0a7a42;font-weight:700}
+.desc{color:#555;line-height:1.5}
+button{width:100%;padding:15px;background:#0a7a42;color:#fff;border:0;border-radius:12px;font-weight:700;margin-top:12px;cursor:pointer}
+button.outline{background:#fff;color:#0a7a42;border:2px solid #0a7a42}
+input{width:100%;padding:15px;border:2px solid #ddd;border-radius:12px;margin:12px 0;font-size:16px}
+.screen{display:none} .screen.active{display:block}
+.badge{background:#e6f5ec;color:#0a7a42;padding:8px 14px;border-radius:20px;display:inline-block;font-weight:700}
+.demo-label{background:#fff3cd;padding:12px;border-radius:10px;font-weight:600;margin-top:12px}
+.card{background:#f3f7f3;padding:14px;border-radius:12px;margin-top:12px}
+.row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #e0e0e0}
+small{color:#888}
+.check{font-size:14px;color:#333;display:block;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- WELCOME -->
+  <div id="welcome" class="screen active">
+    <div class="logo">✓</div>
+    <h1>NIN SIM Checker</h1>
+    <p class="tag">Check your linked phone numbers securely</p>
+    <p class="desc">Verify your own identity with your consent, and see how many mobile lines are linked to your NIN. We do not store your raw NIN.</p>
+    <button onclick="show('verify')">Get Started</button>
+    <p><small>Demo Mode: No real NIN data is checked.</small></p>
+  </div>
+
+  <!-- VERIFY -->
+  <div id="verify" class="screen">
+    <h2>Verify Your NIN</h2>
+    <p class="desc">Enter your own 11-digit NIN only.</p>
+    <input id="ninInput" maxlength="11" placeholder="Enter 11-digit NIN" inputmode="numeric">
+    <label class="check"><input type="checkbox" id="consent"> I consent to verify my own NIN. I understand this is a demo.</label>
+    <button onclick="verifyNIN()">Verify Securely</button>
+    <p id="verifyMsg"></p>
+    <button class="outline" onclick="show('welcome')">Back</button>
+  </div>
+
+  <!-- LOADING -->
+  <div id="loading" class="screen">
+    <h2>Verifying...</h2>
+    <p class="desc">Please wait, connecting securely...</p>
+    <p>🔒 Secure HTTPS • Consent Verified</p>
+  </div>
+
+  <!-- RESULT -->
+  <div id="result" class="screen">
+    <span class="badge">✓ Verification Successful</span>
+    <h2 id="totalText">Your NIN has 4 linked phone numbers.</h2>
+    <div class="card" id="breakdown"></div>
+    <p id="timeText"></p>
+    <div class="demo-label">Demo Result — Not Real NIN Data.</div>
+    <button onclick="show('verify')">Check Again</button>
+    <button class="outline" onclick="alert('Support: support@yourapp.com')">Contact Support</button>
+  </div>
+
+</div>
+
+<script>
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+async function verifyNIN(){
+  const nin = document.getElementById('ninInput').value.trim();
+  const consent = document.getElementById('consent').checked;
+  if(!/^\d{11}$/.test(nin)) return alert('Enter correct 11-digit NIN');
+  if(!consent) return alert('Consent is required');
+  show('loading');
+  setTimeout(()=>{
+    const demo = { total: 4, breakdown: { MTN: 2, Airtel: 1, Glo: 1, '9mobile': 0 }, checkedAt: new Date() };
+    document.getElementById('totalText').innerText = `Your NIN has ${demo.total} linked phone numbers.`;
+    document.getElementById('breakdown').innerHTML = `<b>Network Breakdown</b>` + Object.entries(demo.breakdown).map(([k,v])=>`<div class="row"><span>${k}</span><b>${v}</b></div>`).join('');
+    document.getElementById('timeText').innerText = 'Checked: ' + demo.checkedAt.toLocaleString();
+    show('result');
+  }, 1500);
+}
+</script>
+</body>
+</html>
